@@ -1,0 +1,131 @@
+name: yara-platform
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+      extra_hosts:
+        - "nexus.ir:host-gateway"
+    container_name: yara_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./app:/var/www/html
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - backend
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: yara_nginx
+    restart: unless-stopped
+    volumes:
+      - ./app:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    ports:
+      - 8080:80
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web_net"
+      - "traefik.http.routers.yara.rule=Host(`yara.me`)"
+      - "traefik.http.services.yara.loadbalancer.server.port=80"
+    networks:
+      - backend
+      - web_net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: yara_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-yara_platform}
+      POSTGRES_USER: ${DB_USERNAME:-yara_app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secretpassword}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-yara_app} -d${DB_DATABASE:-yara_platform}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
+
+  redis:
+    image: redis:7-alpine
+    container_name: yara_redis
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - backend
+
+  # سرویس Reverb برای مدیریت وب‌سوکت‌ها (اختیاری - با پروفایل realtime اجرا می‌شود)
+  reverb:
+    profiles: ["realtime"]
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    container_name: yara_reverb
+    working_dir: /var/www/html
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    volumes:
+      - ./app:/var/www/html
+    restart: unless-stopped
+    expose:
+      - "8080"
+    depends_on:
+      - app
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web_net"
+      - "traefik.http.routers.yara-reverb.rule=Host(`yara.me`) && PathPrefix(`/app`)"
+      - "traefik.http.services.yara-reverb.loadbalancer.server.port=8080"
+      - "traefik.http.routers.yara-reverb.priority=100"
+    networks:
+      - backend
+      - web_net
+
+  # پردازشگر صف‌ها (اختیاری - با پروفایل workers اجرا می‌شود)
+  queue:
+    profiles: ["workers"]
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    container_name: yara_queue
+    working_dir: /var/www/html
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90"]
+    volumes:
+      - ./app:/var/www/html
+    restart: unless-stopped
+    depends_on:
+      - app
+      - redis
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+  web_net:
+    external: true
+
+volumes:
+  postgres_data:
+  redis_data:
