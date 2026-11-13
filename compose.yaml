@@ -47,19 +47,36 @@ services:
     image: postgres:16-alpine
     container_name: yara_postgres
     restart: unless-stopped
+
     environment:
       POSTGRES_DB: ${DB_DATABASE:-yara_platform}
       POSTGRES_USER: ${DB_USERNAME:-yara_app}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-secretpassword}
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-yara_app} -d${DB_DATABASE:-yara_platform}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-yara_app} -d ${DB_DATABASE:-yara_platform}"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web_net"
+
+      # PostgreSQL TCP Router
+      - "traefik.tcp.routers.yara-postgres.rule=HostSNI(`*`)"
+      - "traefik.tcp.routers.yara-postgres.entrypoints=postgres"
+      - "traefik.tcp.routers.yara-postgres.service=yara-postgres"
+
+      # PostgreSQL Backend
+      - "traefik.tcp.services.yara-postgres.loadbalancer.server.port=5432"
+
     networks:
       - backend
+      - web_net
 
   redis:
     image: redis:7-alpine
@@ -95,9 +112,10 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=web_net"
-      - "traefik.http.routers.yara-reverb.rule=Host(`yara.me`) && PathPrefix(`/app`)"
-      - "traefik.http.services.yara-reverb.loadbalancer.server.port=8080"
-      - "traefik.http.routers.yara-reverb.priority=100"
+      - "traefik.tcp.routers.yara-postgres.rule=HostSNI(`*`)"
+      - "traefik.tcp.routers.yara-postgres.entrypoints=postgres"
+      - "traefik.tcp.routers.yara-postgres.service=yara-postgres"
+      - "traefik.tcp.services.yara-postgres.loadbalancer.server.port=5432"
     networks:
       - backend
       - web_net

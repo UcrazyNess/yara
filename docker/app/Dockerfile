@@ -25,16 +25,26 @@ RUN apt-get update && \
     libzip-dev \
     libicu-dev \
     libonig-dev \
+    libpq-dev \
     default-mysql-client && \
     rm -rf /var/lib/apt/lists/*
-
+# Install Node.js 22
+RUN apt-get update && apt-get install -y curl ca-certificates \
+    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y nodejs \
+    && node --version \
+    && npm --version \
+    && rm -rf /var/lib/apt/lists/*
 # تنظیم GD
 RUN docker-php-ext-configure gd \
     --with-freetype \
     --with-jpeg
 
 # نصب اکستنشن‌های PHP
+
 RUN docker-php-ext-install -j"$(nproc)" \
+    pdo_pgsql \
+    pgsql \
     pdo_mysql \
     mbstring \
     exif \
@@ -45,6 +55,7 @@ RUN docker-php-ext-install -j"$(nproc)" \
     intl \
     opcache
 
+
 # نصب Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
@@ -53,6 +64,6 @@ RUN composer config --global repo.packagist composer \
     http://nexus.ir:8081/repository/composer_runf/ && \
     composer config --global secure-http false
 
-WORKDIR /var/www
+WORKDIR /var/www/public
 
 CMD ["php-fpm"]
