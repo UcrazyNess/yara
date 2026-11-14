@@ -13,15 +13,8 @@ class Profile extends Model
         'name',
         'phone',
         'profile_picture',
-        'certificates',
+        'certificate_picture',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'certificates' => 'array',
-        ];
-    }
 
     public function user(): BelongsTo
     {
