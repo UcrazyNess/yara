@@ -21,7 +21,7 @@ return new class extends Migration
 
             $table->string('profile_picture')->nullable();
 
-            $table->json('certificates')->nullable();
+            $table->string('certificate_picture')->nullable();
 
             $table->timestamps();
         });
