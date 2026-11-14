@@ -14,6 +14,11 @@ class Message extends Model
     protected $fillable = [
         'body',
         'owner',
+        'user_id',
+        'question_id',
+        'parent_id',
+        'owner',
+        'writer_id',
     ];
 
     protected function casts(): array

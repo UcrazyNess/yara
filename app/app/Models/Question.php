@@ -13,6 +13,7 @@ class Question extends Model
 {
     use HasFactory;
     protected $fillable = [
+        'user_id',
         'title',
         'status',
         'type',
