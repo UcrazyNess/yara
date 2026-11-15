@@ -2,10 +2,7 @@
 
 namespace App\Livewire\Dashboard;
 
-use App\Enums\PostStatus;
-use App\Http\Resources\PostResource;
 use App\Http\Resources\ProfileResource;
-use App\Models\Post;
 use App\Models\Profile;
 use Livewire\Component;
 
