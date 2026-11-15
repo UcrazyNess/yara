@@ -1,20 +1,5 @@
 
 <div>
-    {{-- Dashboard Statistics --}}
-
-    <section>
-        <h2>آمار داشبورد</h2>
-
-        <p>کل پست‌ها: {{ $stats['total_posts'] }}</p>
-
-        <p>پست‌های منتشرشده: {{ $stats['published_posts'] }}</p>
-
-        <p>پیش‌نویس‌ها: {{ $stats['draft_posts'] }}</p>
-
-        <p>آماده انتشار: {{ $stats['ready_posts'] }}</p>
-    </section>
-
-
     {{-- Lawyer Profile --}}
 
     <section>

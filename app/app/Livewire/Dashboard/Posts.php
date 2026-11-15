@@ -42,6 +42,6 @@ class Posts extends Component
 
         return view('livewire.dashboard.posts', [
             'posts' => PostResource::collection($posts),
-        ])->layout('layouts.app');
+        ]);
     }
 }
