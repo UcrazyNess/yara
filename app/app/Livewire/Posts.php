@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Dashboard;
+namespace App\Livewire;
 
 use App\Enums\PostStatus;
 use App\Http\Resources\PostResource;
@@ -40,7 +40,7 @@ class Posts extends Component
     {
         $posts = $this->getPostsQuery()->paginate($this->perPage);
 
-        return view('livewire.dashboard.posts', [
+        return view('livewire.posts', [
             'posts' => PostResource::collection($posts),
         ]);
     }
