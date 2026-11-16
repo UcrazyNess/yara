@@ -2,21 +2,38 @@
 
 namespace App\Livewire\Dashboard;
 
-use App\Http\Resources\ProfileResource;
-use App\Models\Profile;
+use App\Enums\UserRole;
+use App\Http\Resources\UserResource;
+use App\Livewire\Dashboard\Auth as DashboardAuth;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Index extends Component
 {
+    public function mount()
+    {
+        if (! Auth::check()) {
+            $this->redirect('/auth');
+            return;
+        }
+
+        abort_unless(
+            Auth::user()->role === UserRole::USER,
+            403
+        );
+    }
+
+    public function logout(DashboardAuth $auth): void
+    {
+        $auth->logout();
+
+        $this->redirect('/auth');
+    }
+
     public function render()
     {
-        $profile = Profile::query()
-            ->with('user:id,name')
-            ->first();
         return view('livewire.dashboard.index', [
-            'profile' => $profile
-                ? ProfileResource::make($profile)->resolve()
-                : null,
+            'user' => new UserResource(Auth::user()),
         ]);
     }
 }
