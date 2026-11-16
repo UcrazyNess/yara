@@ -39,6 +39,6 @@
     <section>
         <h2>مدیریت پست‌ها</h2>
 
-        <livewire:dashboard.posts />
+        <livewire:posts />
     </section>
 </div>
