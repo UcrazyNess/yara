@@ -42,4 +42,11 @@
         <button wire:click='logout()'>
             خروج
         </button>
+
+
+        <section>
+        <h2>مدیریت سوالات</h2>
+
+        <livewire:dashboard.questions />
+    </section>
 </div>
