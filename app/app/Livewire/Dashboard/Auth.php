@@ -68,7 +68,7 @@ class Auth extends Component
 
         request()->session()->regenerate();
 
-        return redirect()->intended('/');
+        return redirect()->intended('/dashboard');
     }
 
     public function login()
@@ -92,7 +92,7 @@ class Auth extends Component
 
         request()->session()->regenerate();
 
-        return redirect()->intended('/');
+        return redirect()->intended('/dashboard');
     }
 
     public function render()

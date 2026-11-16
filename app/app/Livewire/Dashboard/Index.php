@@ -10,22 +10,30 @@ use Livewire\Component;
 
 class Index extends Component
 {
-    public function mount(): void
+    public function mount()
     {
-        abort_unless(Auth::check(), 403);
-        abort_unless(Auth::user()->role === UserRole::USER, 403);
+        if (! Auth::check()) {
+            $this->redirect('/auth');
+            return;
+        }
+
+        abort_unless(
+            Auth::user()->role === UserRole::USER,
+            403
+        );
     }
+
     public function logout(DashboardAuth $auth): void
     {
         $auth->logout();
+
+        $this->redirect('/auth');
     }
+
     public function render()
     {
-        $user =  new UserResource(Auth::user());
-
-
         return view('livewire.dashboard.index', [
-            'user' => $user,
+            'user' => new UserResource(Auth::user()),
         ]);
     }
 }
