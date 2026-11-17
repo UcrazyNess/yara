@@ -3,6 +3,541 @@
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+/* حالت تیره با کلاس .dark روی <html> فعال می‌شود */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================
+   Fonts
+========================================================== */
+
+@font-face {
+    font-family: 'IRANSans';
+    src: url('../fonts/IRANSansWeb.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/Vazirmatn-Bold.woff2') format('woff2');
+    font-weight: 700 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ==========================================================
+   Brand Tokens
+   هویت بصری: سرمه‌ای عمیق (اعتبار و اعتماد) + طلایی (کیفیت و جایگاه)
+   اگر رنگ برند عوض شد، فقط همین بخش را تغییر دهید.
+========================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* سطوح */
+    --background: #F7F5F0;      /* عاجی گرم */
+    --surface: #FFFFFF;
+    --surface-light: #EFEBE2;
+    --navy: #0B1F3A;
+
+    /* متن */
+    --foreground: #0E1B33;
+    --muted: #596378;
+
+    /* خط و کنار */
+    --border: rgba(14, 27, 51, 0.11);
+
+    /* رنگ برند (نسخه‌ی خوانا روی زمینه روشن) */
+    --primary: #9A6B0A;
+    --primary-light: #C9A24B;
+    --primary-dark: #7A5306;
+    --on-primary: #FFFFFF;
+
+    /* دکمه‌ها همیشه طلایی روشن با متن سرمه‌ای */
+    --btn-from: #EBC970;
+    --btn-to: #C9A24B;
+    --btn-text: #0B1F3A;
+    --btn-shadow: rgba(154, 107, 10, 0.30);
+
+    /* کارت‌ها */
+    --card-bg: #FFFFFF;
+    --card-border: rgba(14, 27, 51, 0.09);
+    --card-shadow: 0 1px 2px rgba(14, 27, 51, 0.04),
+                   0 10px 30px -8px rgba(14, 27, 51, 0.10);
+    --card-shadow-hover: 0 2px 4px rgba(14, 27, 51, 0.05),
+                         0 24px 48px -12px rgba(154, 107, 10, 0.22);
+
+    --input-bg: #FFFFFF;
+    --nav-bg: rgba(247, 245, 240, 0.82);
+    --grid-line: rgba(14, 27, 51, 0.05);
+    --scroll-thumb: rgba(154, 107, 10, 0.35);
+}
+
+.dark {
+    color-scheme: dark;
+
+    --background: #070D18;
+    --surface: #0E1729;
+    --surface-light: #16213A;
+    --navy: #0B1F3A;
+
+    --foreground: #F4EFE3;
+    --muted: #9AA5BA;
+
+    --border: rgba(255, 255, 255, 0.09);
+
+    --primary: #E3B95B;
+    --primary-light: #F2D58A;
+    --primary-dark: #C9A24B;
+    --on-primary: #0B1424;
+
+    --btn-from: #F0D084;
+    --btn-to: #D4AC55;
+    --btn-text: #0B1424;
+    --btn-shadow: rgba(227, 185, 91, 0.28);
+
+    --card-bg: rgba(18, 29, 51, 0.72);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset,
+                   0 14px 40px -10px rgba(0, 0, 0, 0.55);
+    --card-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
+                         0 28px 56px -14px rgba(227, 185, 91, 0.20);
+
+    --input-bg: rgba(255, 255, 255, 0.04);
+    --nav-bg: rgba(7, 13, 24, 0.80);
+    --grid-line: rgba(255, 255, 255, 0.035);
+    --scroll-thumb: rgba(227, 185, 91, 0.30);
+}
+
+@theme inline {
+    --font-sans: 'IRANSans', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Vazirmatn', 'IRANSans', sans-serif;
+
+    --color-primary: var(--primary);
+    --color-primary-light: var(--primary-light);
+    --color-primary-dark: var(--primary-dark);
+    --color-on-primary: var(--on-primary);
+
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-surface-light: var(--surface-light);
+    --color-navy: var(--navy);
+    --color-foreground: var(--foreground);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+}
+
+/* ==========================================================
+   Base
+========================================================== */
+
+@layer base {
+    * {
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        background-color: var(--color-background);
+        color: var(--color-foreground);
+        direction: rtl;
+        font-size: 15px;
+        line-height: 1.9;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    h1, h2, h3, h4, h5, h6,
+    strong, b {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    img {
+        max-width: 100%;
+    }
+
+    button, input, textarea, select {
+        font: inherit;
+    }
+
+    button {
+        cursor: pointer;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--primary-light) 40%, transparent);
+        color: inherit;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--primary-light);
+        outline-offset: 3px;
+        border-radius: 0.5rem;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* ==========================================================
+   Components
+========================================================== */
+
+@layer components {
+
+    /* ---------- Cards ----------
+       .glass نام قبلی است و حفظ شده تا فایل‌های blade تغییر نکنند */
+    .glass,
+    .glass-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        box-shadow: var(--card-shadow);
+        backdrop-filter: blur(14px) saturate(140%);
+        -webkit-backdrop-filter: blur(14px) saturate(140%);
+        transition:
+            box-shadow 0.35s ease,
+            border-color 0.35s ease,
+            transform 0.35s ease;
+    }
+
+    .glass:hover,
+    .glass-card:hover {
+        border-color: color-mix(in srgb, var(--primary-light) 45%, var(--card-border));
+        box-shadow: var(--card-shadow-hover);
+    }
+
+    .glass-card {
+        border-radius: 1.25rem;
+        padding: 1.5rem;
+    }
+
+    .glass-card:hover {
+        transform: translateY(-4px);
+    }
+
+    /* ---------- Navbar ---------- */
+    .glass-navbar {
+        background: var(--nav-bg);
+        backdrop-filter: blur(20px) saturate(160%);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* ---------- Input ---------- */
+    .glass-input {
+        width: 100%;
+        height: 3rem;
+        border-radius: 0.9rem;
+        padding: 0 1rem;
+        outline: none;
+        color: var(--color-foreground);
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 2px rgba(14, 27, 51, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-input:hover {
+        border-color: color-mix(in srgb, var(--primary-light) 40%, var(--border));
+    }
+
+    .glass-input:focus {
+        border-color: var(--primary-light);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary-light) 22%, transparent);
+    }
+
+    .glass-input::placeholder {
+        color: var(--color-muted);
+        opacity: 0.8;
+    }
+
+    /* ---------- Primary CTA (طلایی) ---------- */
+    .btn-primary {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        border-radius: 0.9rem;
+        padding: 0.8rem 1.4rem;
+        font-family: var(--font-heading);
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--btn-text);
+        background: linear-gradient(135deg, var(--btn-from), var(--btn-to));
+        box-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.45) inset,
+            0 10px 24px -8px var(--btn-shadow);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    /* انعکاس نور هنگام hover */
+    .btn-primary::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            105deg,
+            transparent 35%,
+            rgba(255, 255, 255, 0.45) 50%,
+            transparent 65%
+        );
+        transform: translateX(120%);
+        transition: transform 0.7s ease;
+        pointer-events: none;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.04);
+        box-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.5) inset,
+            0 16px 32px -8px var(--btn-shadow);
+    }
+
+    .btn-primary:hover::after {
+        transform: translateX(-120%);
+    }
+
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* ---------- Secondary (دکمه‌ی طرح‌دار) ---------- */
+    .btn-glass {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.9rem;
+        padding: 0.75rem 1.25rem;
+        font-weight: 600;
+        color: var(--color-foreground);
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        transition: all 0.25s ease;
+    }
+
+    .btn-glass:hover {
+        border-color: var(--primary-light);
+        color: var(--primary);
+        transform: translateY(-1px);
+    }
+
+    /* ---------- Gold gradient text ---------- */
+    .text-gradient {
+        background: linear-gradient(
+            120deg,
+            var(--primary-dark),
+            var(--primary-light) 50%,
+            var(--primary)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    /* ---------- Decorative grid ---------- */
+    .bg-grid {
+        background-image:
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse at center, #000 30%, transparent 78%);
+        -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 78%);
+    }
+
+    /* ---------- Section helpers (برای صفحات بعدی) ---------- */
+    .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .eyebrow::before {
+        content: '';
+        width: 1.75rem;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--primary-light), transparent);
+    }
+
+    .divider-gold {
+        height: 1px;
+        border: 0;
+        background: linear-gradient(
+            90deg,
+            transparent,
+            color-mix(in srgb, var(--primary-light) 60%, transparent),
+            transparent
+        );
+    }
+}
+
+/* ==========================================================
+   Motion
+========================================================== */
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes shimmer {
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+.animate-rise {
+    opacity: 0;
+    animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+    border-radius: 0.6rem;
+}
+
+.skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(100%);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--foreground) 9%, transparent),
+        transparent
+    );
+    animation: shimmer 1.4s infinite;
+}
+
+/* ==========================================================
+   Scrollbar
+========================================================== */
+
+@layer base {
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--scroll-thumb);
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-light);
+    }
+}
+
+/* ==========================================================
+   Pagination
+   خارج از layer تا بر استایل پیش‌فرض لاراول غلبه کند
+========================================================== */
+
+.pagination-wrap nav {
+    display: flex;
+    justify-content: center;
+}
+
+.pagination-wrap nav > div:last-child,
+.pagination-wrap nav > div.hidden {
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.pagination-wrap p {
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.pagination-wrap span.shadow-sm {
+    box-shadow: none;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.pagination-wrap a,
+.pagination-wrap span[aria-current] > span,
+.pagination-wrap span[aria-disabled] > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.8rem;
+    margin: 0 !important;
+    border-radius: 0.8rem !important;
+    border: 1px solid var(--border) !important;
+    background: var(--card-bg) !important;
+    color: var(--muted) !important;
+    font-size: 0.8rem;
+    line-height: 1;
+    transition: all 0.2s ease;
+}
+
+.pagination-wrap a:hover {
+    border-color: var(--primary-light) !important;
+    color: var(--primary) !important;
+    transform: translateY(-1px);
+}
+
+.pagination-wrap span[aria-current="page"] > span {
+    background: linear-gradient(135deg, var(--btn-from), var(--btn-to)) !important;
+    border-color: transparent !important;
+    color: var(--btn-text) !important;
+    font-weight: 700;
+    box-shadow: 0 8px 18px -6px var(--btn-shadow);
+}
+
+.pagination-wrap span[aria-disabled] > span {
+    opacity: 0.45;
 }
