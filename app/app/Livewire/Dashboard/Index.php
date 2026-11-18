@@ -4,7 +4,7 @@ namespace App\Livewire\Dashboard;
 
 use App\Enums\UserRole;
 use App\Http\Resources\UserResource;
-use App\Livewire\Dashboard\Auth as DashboardAuth;
+use App\Livewire\Auth as DashboardAuth;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -13,7 +13,7 @@ class Index extends Component
     public function mount()
     {
         if (! Auth::check()) {
-            $this->redirect('/auth');
+            $this->redirect('/log');
             return;
         }
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Dashboard;
+namespace App\Livewire;
 
 use App\Enums\UserRole;
 use App\Models\User;
@@ -29,7 +29,7 @@ class Auth extends Component
 
         request()->session()->regenerateToken();
 
-        return redirect()->route('auth');
+        return redirect()->route('login');
     }
 
     public function setMode(string $mode): void
@@ -97,6 +97,6 @@ class Auth extends Component
 
     public function render()
     {
-        return view('livewire.dashboard.auth');
+        return view('livewire.auth');
     }
 }
