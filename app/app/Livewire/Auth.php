@@ -81,7 +81,6 @@ class Auth extends Component
         $authenticated = AuthFacade::attempt([
             'phone' => $validated['phone'],
             'password' => $validated['password'],
-            'role' => UserRole::USER->value,
         ]);
 
         if (! $authenticated) {
