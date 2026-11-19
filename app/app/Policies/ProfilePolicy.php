@@ -29,7 +29,7 @@ class ProfilePolicy
      */
     public function create(User $user): bool
     {
-        return $user->isSuperAdmin() || $user->isLawyer();
+        return false;
     }
 
     /**
