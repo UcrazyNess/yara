@@ -20,7 +20,6 @@ class Auth extends Component
 
     public string $password_confirmation = '';
 
-
     public function logout()
     {
         AuthFacade::logout();
@@ -29,6 +28,7 @@ class Auth extends Component
 
         request()->session()->regenerateToken();
 
+        // ریداریکت به نام روت auth (یا login اگر نامش را تغییر داده‌اید)
         return redirect()->route('login');
     }
 
@@ -68,7 +68,7 @@ class Auth extends Component
 
         request()->session()->regenerate();
 
-        return redirect()->intended('/dashboard');
+        return $this->redirectBasedOnRole($user);
     }
 
     public function login()
@@ -90,6 +90,21 @@ class Auth extends Component
         }
 
         request()->session()->regenerate();
+
+        /** @var User $user */
+        $user = AuthFacade::user();
+
+        return $this->redirectBasedOnRole($user);
+    }
+
+    /**
+     * هدایت کاربر بر اساس نقش (ادمین یا کاربر عادی)
+     */
+    protected function redirectBasedOnRole(User $user)
+    {
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.workspace'); // یا مسیر ادمین شما مثل admin.dashboard
+        }
 
         return redirect()->intended('/dashboard');
     }
