@@ -10,9 +10,9 @@ FROM node:22-bookworm-slim AS node
 FROM php:8.5-fpm-bookworm
 
 # Mirrors
-ARG APT_MIRROR_MAIN="http://nexus.ir:8081/repository/debian-arvan"
-ARG APT_MIRROR_SECURITY="http://nexus.ir:8081/repository/debian-security"
-ARG COMPOSER_REPO_URL="http://nexus.ir:8081/repository/composer_runf/"
+ARG APT_MIRROR_MAIN="http://linux-mirror.liara.ir/repository/debian/ "
+ARG APT_MIRROR_SECURITY="http://linux-mirror.liara.ir/repository/debian-security/"
+ARG COMPOSER_REPO_URL="https://package-mirror.liara.ir/repository/composer/"
 
 # Configure APT repositories
 RUN rm -f /etc/apt/sources.list.d/* /etc/apt/sources.list && \
