@@ -1,22 +1,35 @@
 
-FROM php:8.4-fpm-bookworm
+# ==========================================
+# Node.js Stage
+# ==========================================
+FROM node:22-bookworm-slim AS node
 
-# تنظیم مخزن Debian
+# ==========================================
+# PHP Stage
+# ==========================================
+FROM php:8.5-fpm-bookworm
 
-FROM php:8.4-fpm-bookworm
+# Mirrors
+ARG APT_MIRROR_MAIN="http://nexus.ir:8081/repository/debian-arvan"
+ARG APT_MIRROR_SECURITY="http://nexus.ir:8081/repository/debian-security"
+ARG COMPOSER_REPO_URL="http://nexus.ir:8081/repository/composer_runf/"
 
-# تنظیم کامل Mirror لیارا
-RUN rm -f /etc/apt/sources.list.d/* \
-    /etc/apt/sources.list && \
-    echo "deb http://nexus.ir:8081/repository/debian-arvan/ bookworm main non-free-firmware" > /etc/apt/sources.list && \
-    echo "deb http://nexus.ir:8081/repository/debian-arvan/ bookworm-updates main non-free-firmware" >> /etc/apt/sources.list && \
-    echo "deb http://nexus.ir:8081/repository/debian-security/ bookworm-security main non-free-firmware" >> /etc/apt/sources.list
+# Configure APT repositories
+RUN rm -f /etc/apt/sources.list.d/* /etc/apt/sources.list && \
+    echo "deb ${APT_MIRROR_MAIN}/ bookworm main non-free-firmware" > /etc/apt/sources.list && \
+    echo "deb ${APT_MIRROR_MAIN}/ bookworm-updates main non-free-firmware" >> /etc/apt/sources.list && \
+    echo "deb ${APT_MIRROR_SECURITY}/ bookworm-security main non-free-firmware" >> /etc/apt/sources.list
 
-# آپدیت و نصب وابستگی‌ها
-RUN apt-get update && \
+# Install system dependencies
+RUN apt-get update \
+    -o Acquire::Retries=5 \
+    -o Acquire::http::Timeout=30 \
+    -o Acquire::https::Timeout=30 && \
     apt-get install -y --no-install-recommends \
+    -o Acquire::Retries=5 \
     bash \
     curl \
+    ca-certificates \
     git \
     unzip \
     libpng-dev \
@@ -28,20 +41,24 @@ RUN apt-get update && \
     libpq-dev \
     default-mysql-client && \
     rm -rf /var/lib/apt/lists/*
-# Install Node.js 22
-RUN apt-get update && apt-get install -y curl ca-certificates \
-    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
-    && apt-get install -y nodejs \
-    && node --version \
-    && npm --version \
-    && rm -rf /var/lib/apt/lists/*
-# تنظیم GD
+
+# ==========================================
+# Node.js 22 from official image
+# ==========================================
+COPY --from=node /usr/local/ /usr/local/
+
+RUN node --version && npm --version
+
+# ==========================================
+# PHP Extensions
+# ==========================================
+
+# GD configuration
 RUN docker-php-ext-configure gd \
     --with-freetype \
     --with-jpeg
 
-# نصب اکستنشن‌های PHP
-
+# Install only the extensions that need to be compiled
 RUN docker-php-ext-install -j"$(nproc)" \
     pdo_pgsql \
     pgsql \
@@ -51,18 +68,23 @@ RUN docker-php-ext-install -j"$(nproc)" \
     pcntl \
     bcmath \
     gd \
-    zip \
-    intl \
-    opcache
+    zip
 
 
-# نصب Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# تنظیم مخزن Composer
-RUN composer config --global repo.packagist composer \
-    http://nexus.ir:8081/repository/composer_runf/ && \
+# ==========================================
+# Composer
+# ==========================================
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Configure Composer repository
+RUN composer config --global repo.packagist composer "${COMPOSER_REPO_URL}" && \
     composer config --global secure-http false
+
+# ==========================================
+# Application
+# ==========================================
 
 WORKDIR /var/www/public
 

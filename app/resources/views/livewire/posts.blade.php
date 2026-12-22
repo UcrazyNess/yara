@@ -12,7 +12,37 @@
 
     @php
         $loadingTargets = 'search,gotoPage,previousPage,nextPage';
+
+        // پاک‌سازی HTML ادیتور پیش از نمایش (جلوگیری از XSS)
+        $sanitizer = new \Symfony\Component\HtmlSanitizer\HtmlSanitizer(
+            (new \Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig())
+                ->allowSafeElements()
+                ->allowRelativeLinks()
+                ->allowRelativeMedias()
+                ->allowAttribute('dir', '*')
+                ->allowAttribute('data-align', ['p', 'h2', 'h3'])
+                ->forceAttribute('a', 'target', '_blank')
+                ->forceAttribute('a', 'rel', 'noopener noreferrer')
+                ->withMaxInputLength(-1)
+        );
     @endphp
+
+    <style>
+        .post-content { overflow-wrap: anywhere; }
+        .post-content > * + * { margin-top: 1rem; }
+        .post-content h2 { font-size: 1.35rem; font-weight: 900; line-height: 1.8; margin-top: 2rem; }
+        .post-content h3 { font-size: 1.15rem; font-weight: 800; line-height: 1.8; margin-top: 1.5rem; }
+        .post-content ul { list-style: disc; padding-inline-start: 1.5rem; }
+        .post-content ol { list-style: decimal; padding-inline-start: 1.5rem; }
+        .post-content blockquote { border-inline-start: 4px solid color-mix(in srgb, currentColor 25%, transparent); padding-inline-start: 1rem; opacity: .85; }
+        .post-content pre { direction: ltr; text-align: left; padding: 1rem; border-radius: .75rem; overflow-x: auto; background: color-mix(in srgb, currentColor 8%, transparent); }
+        .post-content a { text-decoration: underline; text-underline-offset: 4px; font-weight: 700; }
+        .post-content img { max-width: 100%; height: auto; border-radius: 1rem; margin-inline: auto; }
+        .post-content hr { margin-block: 2rem; opacity: .25; }
+        .post-content [data-align="right"] { text-align: right; }
+        .post-content [data-align="center"] { text-align: center; }
+        .post-content [data-align="left"] { text-align: left; }
+    </style>
 
 
     {{-- ================= Search ================= --}}
@@ -104,14 +134,34 @@
                             ? \Carbon\Carbon::parse($post->published_at)
                             : null;
 
+                        $raw = (string) $post->body;
+
+                        // پست‌های قدیمی که متن ساده هستند
+                        if (! preg_match('/<(p|h[1-6]|ul|ol|blockquote|pre|img|hr)\b/i', $raw)) {
+                            $raw = nl2br(e($raw));
+                        }
+
+                        // تراز متن به‌جای style به data-align تبدیل می‌شود
+                        $raw = preg_replace('/style="text-align:\s*(right|center|left);?"/', 'data-align="$1"', $raw);
+                        $html = $sanitizer->sanitize($raw);
+
+                        // متن بدون تگ برای خلاصه و شمارش کلمات
+                        $plain = strip_tags(preg_replace('/<\/(p|h[1-6]|li|pre|blockquote)>|<br[^>]*>/i', ' $0', $html));
+                        $plain = \Illuminate\Support\Str::squish(html_entity_decode($plain, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+                        // اولین تصویر متن به‌عنوان کاور
+                        $cover = preg_match('/<img[^>]+src="([^"]+)"/i', $html, $m)
+                            ? html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                            : null;
+
                         // زمان تقریبی مطالعه (حدود ۲۰۰ کلمه در دقیقه)
-                        $words = count(preg_split('/\s+/u', trim((string) $post->body), -1, PREG_SPLIT_NO_EMPTY));
+                        $words = count(preg_split('/\s+/u', $plain, -1, PREG_SPLIT_NO_EMPTY));
                         $readTime = max(1, (int) ceil($words / 200));
 
                         // داده‌ی کامل پست برای نمایش در مودال
                         $payload = [
                             'title'    => $post->title,
-                            'body'     => (string) $post->body,
+                            'body'     => $html,
                             'date'     => $publishedAt?->format('Y/m/d'),
                             'readTime' => $readTime,
                             'words'    => $words,
@@ -119,14 +169,15 @@
                     @endphp
 
                     <article
-                        wire:key="post-{{ $post->id }}"
+                        wire:key="post-{{ $post->id }}-{{ $post->updated_at?->timestamp }}"
+                        x-data="{ item: @js($payload) }"
                         role="button"
                         tabindex="0"
                         aria-haspopup="dialog"
                         aria-label="مطالعه‌ی مقاله: {{ $post->title }}"
-                        x-on:click="show(@js($payload))"
-                        x-on:keydown.enter.prevent="show(@js($payload))"
-                        x-on:keydown.space.prevent="show(@js($payload))"
+                        x-on:click="show(item)"
+                        x-on:keydown.enter.prevent="show(item)"
+                        x-on:keydown.space.prevent="show(item)"
                         style="animation-delay: {{ $loop->index * 90 }}ms"
                         class="animate-rise glass group relative flex flex-col cursor-pointer
                                rounded-3xl overflow-hidden
@@ -141,7 +192,13 @@
 
                             <div class="absolute inset-0 bg-grid opacity-70"></div>
 
-                            <span aria-hidden="true"
+                            @if ($cover)
+                                <img src="{{ $cover }}" alt="" loading="lazy"
+                                     class="absolute inset-0 w-full h-full object-cover
+                                            transition-transform duration-500 group-hover:scale-105">
+                            @endif
+
+                            <span @if ($cover) hidden @endif aria-hidden="true"
                                   class="absolute -bottom-8 left-4 select-none
                                          font-heading font-black text-[8rem] leading-none
                                          text-primary/15 group-hover:text-primary/25
@@ -166,7 +223,7 @@
                             </h3>
 
                             <p class="mt-2 text-sm text-muted leading-8 line-clamp-3">
-                                {{ $post->body }}
+                                {{ \Illuminate\Support\Str::limit($plain, 180) }}
                             </p>
 
                             <div class="mt-auto pt-5">
@@ -376,10 +433,10 @@
                 </div>
 
                 {{-- Body (قابل اسکرول) --}}
-                <div class="flex-1 overflow-y-auto px-6 sm:px-10 py-8">
-                    <div class="text-[15px] sm:text-base leading-[2.2] text-foreground/90
-                                whitespace-pre-line break-words"
-                         x-text="post.body"></div>
+                <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 sm:px-10 py-8"
+                     x-effect="post.title; $el.scrollTop = 0">
+                    <div class="post-content text-[15px] sm:text-base leading-[2.2] text-foreground/90"
+                         x-html="post.body"></div>
                 </div>
 
                 {{-- Footer CTA --}}

@@ -541,3 +541,59 @@
 .pagination-wrap span[aria-disabled] > span {
     opacity: 0.45;
 }
+.ql-toolbar.ql-snow {
+    border: 0 !important;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent) !important;
+    background: color-mix(in srgb, currentColor 3%, transparent);
+    padding: 0.65rem 0.85rem !important;
+    text-align: right;
+}
+
+.ql-container.ql-snow {
+    border: 0 !important;
+    font-family: inherit !important;
+    font-size: 0.9rem !important;
+    min-height: 240px;
+}
+
+.ql-editor {
+    min-height: 240px;
+    max-height: 460px;
+    overflow-y: auto;
+    line-height: 2;
+    padding: 1rem !important;
+    text-align: right;
+}
+
+.ql-editor.ql-blank::before {
+    right: 1rem;
+    left: auto;
+    font-style: normal;
+    opacity: 0.55;
+}
+
+.ql-editor img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    margin: 0.75rem auto;
+    display: block;
+}
+
+.ql-snow .ql-stroke {
+    stroke: currentColor;
+}
+
+.ql-snow .ql-fill {
+    fill: currentColor;
+}
+
+.ql-snow .ql-picker {
+    color: currentColor;
+}
+
+.ql-snow .ql-picker-options {
+    background-color: var(--surface, #141824);
+    border-color: color-mix(in srgb, currentColor 14%, transparent) !important;
+    border-radius: 0.75rem;
+}

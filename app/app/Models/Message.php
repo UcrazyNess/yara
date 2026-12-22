@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MessageOwner;
+use App\Events\MessageSent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,12 +15,19 @@ class Message extends Model
     protected $fillable = [
         'body',
         'owner',
-        'user_id',
+        'writer_id',
         'question_id',
         'parent_id',
-        'owner',
-        'writer_id',
+        'user_id',
     ];
+
+
+    protected static function booted(): void
+    {
+        static::created(function (Message $message) {
+            event(new MessageSent($message));
+        });
+    }
 
     protected function casts(): array
     {

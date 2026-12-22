@@ -6,17 +6,20 @@ namespace App\Livewire\Dashboard\Admin;
 use App\Enums\PostStatus;
 use App\Models\Post;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class PostsManager extends Component
 {
     use WithPagination;
-
+    use WithFileUploads;
     public string $search = '';
     public string $statusFilter = '';
 
+    public $editorImage;
     public bool $showForm = false;
     public ?int $editingPostId = null;
 
@@ -68,6 +71,19 @@ class PostsManager extends Component
         $this->showForm = true;
     }
 
+    public function updatedEditorImage(): void
+    {
+        $this->validate([
+            'editorImage' => ['image', 'max:2048'], // حداکثر ۲ مگابایت
+        ]);
+
+        $path = $this->editorImage->store('posts', 'public');
+        $url = Storage::disk('public')->url($path);
+
+        $this->reset('editorImage');
+
+        $this->dispatch('post-image-uploaded', url: $url);
+    }
     public function save(): void
     {
         $validated = $this->validate([
@@ -141,7 +157,9 @@ class PostsManager extends Component
             ->latest()
             ->paginate(15);
 
+            $authUser = auth()->user();
         return view('livewire.dashboard.admin.posts-manager', [
+            "authUser"=>$authUser,
             'posts' => $posts,
             'statuses' => PostStatus::cases(),
         ]);

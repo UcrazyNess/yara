@@ -1,11 +1,11 @@
 <?php
+
 namespace App\Livewire\Dashboard\Admin;
 
-use Livewire\Component;
-use App\Models\Profile as ProfileModel ;
+use App\Models\Profile as ProfileModel;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Component;
 use Livewire\WithFileUploads;
-
 
 class Profile extends Component
 {
@@ -13,33 +13,44 @@ class Profile extends Component
 
     public ProfileModel $profile;
 
-    public $name;
-    public $phone;
+    public ?string $name = null;
+    public ?string $phone = null;
     public $profile_picture;
     public $certificate_picture;
 
-    public function mount(ProfileModel $profile)
+    public function mount(?ProfileModel $profile = null): void
     {
-        // بررسی دسترسی بر اساس پالیسی
-        $this->authorize('update', $profile);
+        // دریافت تک‌پروفایل سامانه (یا پروفایل ارسال‌شده)
+        $resolvedProfile = $profile?->exists
+            ? $profile
+            : ProfileModel::query()->first();
 
-        $this->profile = $profile;
-        $this->name = $profile->name;
-        $this->phone = $profile->phone;
+        if (! $resolvedProfile) {
+            $resolvedProfile = ProfileModel::query()->create([
+                'name' => auth()->user()?->name ?? '',
+                'phone' => auth()->user()?->phone,
+            ]);
+        }
+
+        $this->authorize('update', $resolvedProfile);
+
+        $this->profile = $resolvedProfile;
+        $this->name = $resolvedProfile->name;
+        $this->phone = $resolvedProfile->phone;
     }
 
-    public function update()
+    public function update(): void
     {
         $this->authorize('update', $this->profile);
 
         $validated = $this->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:50',
-            'profile_picture' => 'nullable|image|max:2048', // حداکثر 2 مگابایت
-            'certificate_picture' => 'nullable|image|max:2048',
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'profile_picture' => ['nullable', 'image', 'max:2048'],
+            'certificate_picture' => ['nullable', 'image', 'max:2048'],
         ]);
 
-        // ذخیره عکس پروفایل جدید در صورت آپلود
+        // ذخیره تصویر پروفایل جدید در صورت آپلود
         if ($this->profile_picture) {
             if ($this->profile->profile_picture) {
                 Storage::disk('public')->delete($this->profile->profile_picture);
@@ -49,7 +60,7 @@ class Profile extends Component
             unset($validated['profile_picture']);
         }
 
-        // ذخیره عکس مدرک جدید در صورت آپلود
+        // ذخیره تصویر مدرک جدید در صورت آپلود
         if ($this->certificate_picture) {
             if ($this->profile->certificate_picture) {
                 Storage::disk('public')->delete($this->profile->certificate_picture);
@@ -60,12 +71,18 @@ class Profile extends Component
         }
 
         $this->profile->update($validated);
+        $this->profile->refresh();
 
-        session()->flash('message', 'پروفایل با موفقیت بروزرسانی شد.');
+        $this->reset(['profile_picture', 'certificate_picture']);
+
+        session()->flash('message', 'پروفایل سامانه با موفقیت بروزرسانی شد.');
     }
 
     public function render()
     {
-        return view('livewire.dashboard.admin.profile');
+        return view('livewire.dashboard.admin.profile', [
+            'authUser' => auth()->user(),
+            'profile' => $this->profile,
+        ]);
     }
 }

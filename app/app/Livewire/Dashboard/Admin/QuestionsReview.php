@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Livewire\Dashboard\Admin;
 
 use App\Enums\MessageOwner;
@@ -214,5 +215,10 @@ class QuestionsReview extends Component
             'selectedQuestion' => $selectedQuestion,
             'statuses' => QuestionStatus::cases(),
         ]);
+    }
+    public function closeQuestion(): void
+    {
+        $this->reset('selectedQuestionId', 'replyToMessageId', 'editingMessageId', 'editingMessageBody', 'messageBody');
+        $this->resetValidation();
     }
 }

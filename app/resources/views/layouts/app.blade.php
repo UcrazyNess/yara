@@ -6,7 +6,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#070D18" media="(prefers-color-scheme: dark)">
     <meta name="description" content="سامانه حقوقی یارا">
@@ -26,9 +25,12 @@
         })();
     </script>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.1/dist/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/laravel-echo@1.2.3/dist/echo.iife.js"></script>
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @livewireStyles
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 </head>
 
 <body class="antialiased bg-background text-foreground">

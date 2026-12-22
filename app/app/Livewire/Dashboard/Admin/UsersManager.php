@@ -131,8 +131,10 @@ class UsersManager extends Component
             })
             ->latest()
             ->paginate(15);
+        $authUser = auth()->user();
 
         return view('livewire.dashboard.admin.users-manager', [
+        'authUser' =>$authUser,
             'users' => $users,
             'roles' => UserRole::cases(),
         ]);
